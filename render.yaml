@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: octavia-poller
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python poller.py
+    envVars:
+      - key: META_PIXEL_ID
+        value: "997446333188671"
+      - key: ONLYCHAT_MCP_URL
+        value: https://mcp.only-chat.ai/mcp
+      - key: FRANCE_CREATOR_IDS
+        value: cms1saj4s1pz42uooxerpdcml,cmv433f0n61gh01n2q7rgh9lk
+      - key: EVENT_NAME
+        value: Lead
+      - key: POLL_SECONDS
+        value: "300"
+      - key: LOOKBACK_MIN
+        value: "60"
+      # --- SECRETS : Render te les demandera au deploiement (sync:false = tu les colles toi) ---
+      - key: META_CAPI_TOKEN
+        sync: false
+      - key: ONLYCHAT_API_KEY
+        sync: false
