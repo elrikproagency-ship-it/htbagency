@@ -102,11 +102,11 @@ async def fetch_new_first_messages():
                         continue
                     msgs = _parse(await session.call_tool("get_fan_messages", {
                         "platform": "telegram", "creatorId": cid, "fanId": fid}))
-                    arr = (msgs or {}).get("data") or (msgs or {}).get("messages") if isinstance(msgs, dict) else msgs
+                    arr = (((msgs or {}).get("paginatedMessages") or {}).get("data") or []) if isinstance(msgs, dict) else []
                     if not arr:
                         continue
                     # 1er message du fan (le plus ancien) = celui qui porte le fbclid
-                    first = sorted(arr, key=lambda m: _to_epoch(m.get("createdAt") or m.get("date") or m.get("ts")) or 0)[0]
+                    first = next((m for m in arr if isinstance(m, dict) and "\u2060" in (m.get("text") or "")), {})
                     ts = _to_epoch(first.get("createdAt") or first.get("date") or first.get("ts")) or int(time.time())
                     if ts < cutoff:            # conversation trop ancienne -> on ignore
                         continue
