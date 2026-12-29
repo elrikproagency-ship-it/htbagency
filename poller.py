@@ -23,7 +23,7 @@ SECRETS = variables d'environnement (JAMAIS en dur) :
 import os, re, json, time, asyncio, hashlib, pathlib, requests
 from datetime import datetime, timezone
 from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
+from mcp.client.streamable_http import streamable_http_client, create_mcp_http_client
 
 PIXEL_ID     = os.environ["META_PIXEL_ID"]
 CAPI_TOKEN   = os.environ["META_CAPI_TOKEN"]
@@ -88,8 +88,8 @@ async def fetch_new_first_messages():
     """Renvoie [{fan_id, text, ts}] : 1er message des conversations recentes des bots France."""
     out = []
     cutoff = time.time() - LOOKBACK_MIN * 60
-    headers = {"Authorization": f"Bearer {OC_KEY}"}
-    async with streamablehttp_client(OC_MCP_URL, headers=headers) as (read, write, _):
+    client = create_mcp_http_client(headers={"Authorization": f"Bearer {OC_KEY}"})
+    async with streamable_http_client(OC_MCP_URL, http_client=client) as (read, write):
         async with ClientSession(read, write) as session:
             await session.initialize()
             for cid in CREATOR_IDS:
@@ -124,6 +124,7 @@ def save_state(s):
 def run_once():
     sent = load_state()
     convs = asyncio.run(fetch_new_first_messages())
+    print(f"[poll] {len(convs)} conv(s) recente(s) lue(s) via MCP", flush=True)
     for c in convs:
         fid = c["fan_id"]
         if fid in sent:
