@@ -144,7 +144,7 @@ def loop_forever():
     print(f"Poller demarre - pixel {PIXEL_ID}, event '{EVENT_NAME}', {len(CREATOR_IDS)} bots, toutes les {POLL_SECONDS}s", flush=True)
     while True:
         try: run_once()
-        except Exception as e: print("Boucle:", e, flush=True)
+        except Exception as e: import traceback; traceback.print_exc(); print("SUBS:", getattr(e, "exceptions", None), flush=True)
         time.sleep(POLL_SECONDS)
 
 # ---------- mini serveur HTTP (exige par Render free = un port ouvert) ----------
